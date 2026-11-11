@@ -1,8 +1,8 @@
 # DuckDB + PUC Lua in WebAssembly — Online Demo
 
-> 中文版见 [README_cn.md](README_cn.md) · Chinese version: [README_cn.md](README_cn.md)
+> Chinese version: [README_cn.md](README_cn.md)
 
-**Run DuckDB and a real Lua VM (29 Lua libraries) inside the browser.** DuckDB executes SQL; SQL calls a genuine scalar UDF `lua_lib(name, input)`; the Lua VM computes with 29 embedded libraries; and 7 of those libraries call **back** into DuckDB (second connection) to create tables, run queries, export CSV — a real bidirectional closed loop, all client-side, **zero CDN, zero server**.
+**Run DuckDB and a real Lua VM (30 Lua libraries) inside the browser.** DuckDB executes SQL; SQL calls a genuine scalar UDF `lua_lib(name, input)`; the Lua VM computes with 30 embedded libraries; and 7 of those libraries call **back** into DuckDB (second connection) to create tables, run queries, export CSV — a real bidirectional closed loop, all client-side, **zero CDN, zero server**.
 
 | Online demo | Source & build | Siblings |
 |---|---|---|
@@ -76,9 +76,10 @@ em++ -O1 -x c++ -I$SRC udf_drv.c $LUA_SRC \
   -sEXPORTED_RUNTIME_METHODS=ccall,cwrap,stringToUTF8,UTF8ToString,lengthBytesUTF8,HEAPU8 \
   -sSINGLE_FILE=1 -sALLOW_TABLE_GROWTH=1 -sALLOW_MEMORY_GROWTH=1 \
   -sTOTAL_STACK=<stack> -sINITIAL_MEMORY=<mem> -o luaXX.js
-# 三模块统一带 -sDISABLE_EXCEPTION_CATCHING=0（见坑 7：emcc 3.1.6 默认禁用 catch，
-#   缺此 flag 时任何库抛出的 Lua 错误都穿透成裸 JS 数字、被扫描误标 wasm-trap）
-# 栈/内存：L7=128MB/512MB   L20=128MB/512MB   LU=8MB/32MB
+# All 3 modules uniformly carry -sDISABLE_EXCEPTION_CATCHING=0 (see pitfall 7: emcc 3.1.6
+#   disables catch by default; without the flag any Lua error thrown by a lib escapes as a
+#   bare JS number and the scan mislabels it wasm-trap)
+# Stack/memory: L7=128MB/512MB   L20=128MB/512MB   LU=8MB/32MB
 # Lua sources are embedded as C string headers (build/gen_embed_all.py → *_embed.h → cur_embed.h)
 # DuckDB bundle: esbuild bundles @duckdb/duckdb-wasm(browser-blocking) + apache-arrow into one IIFE
 ```
@@ -118,4 +119,4 @@ build/                reproducible build (build_all.sh + gen_embed_all.py + udf_
 
 ## License
 
-MIT. Dependencies: DuckDB (MIT) · DuckDB-Wasm (MIT) · PUC Lua (MIT) · Apache Arrow (Apache-2.0) · the 29 Lua libs (distributed with duckdb-luajit, MIT) · jieba/pinyin dictionaries (their respective upstream licenses).
+MIT. Dependencies: DuckDB (MIT) · DuckDB-Wasm (MIT) · PUC Lua (MIT) · Apache Arrow (Apache-2.0) · the 30 Lua libs (distributed with duckdb-luajit, MIT) · jieba/pinyin dictionaries (their respective upstream licenses).
